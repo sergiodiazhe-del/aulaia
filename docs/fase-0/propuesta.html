@@ -1,0 +1,849 @@
+<title>AulaIA · Propuesta Fase 0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: índice lateral fijo + columna de lectura; prototipos a ancho completo con pestañas */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --surface-2:#eef1ee; --fg:#17201d; --muted:#5b6762; --line:#d9dfdb;
+  --accent:#1f6f5c; --accent-soft:#dcefe8; --chalk:#c98a1b; --chalk-soft:#fbefd6;
+  --ok:#2f7d4f; --warn:#b7791f; --bad:#b4433a; --info:#2c6a9a;
+  --ok-soft:#e1f2e7; --warn-soft:#fbf0db; --bad-soft:#f8e2df; --info-soft:#e0edf7;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111715; --surface:#18201d; --surface-2:#1f2926; --fg:#e4ebe7; --muted:#9aa8a2; --line:#2d3935;
+  --accent:#5cc2a3; --accent-soft:#1d3a32; --chalk:#e3b04f; --chalk-soft:#3a2f17;
+  --ok:#6cc28f; --warn:#e3b04f; --bad:#ee8a80; --info:#7fb6e0;
+  --ok-soft:#1c3326; --warn-soft:#3a2f17; --bad-soft:#3d2220; --info-soft:#1b2f3f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --surface:#18201d; --surface-2:#1f2926; --fg:#e4ebe7; --muted:#9aa8a2; --line:#2d3935;
+  --accent:#5cc2a3; --accent-soft:#1d3a32; --chalk:#e3b04f; --chalk-soft:#3a2f17;
+  --ok:#6cc28f; --warn:#e3b04f; --bad:#ee8a80; --info:#7fb6e0;
+  --ok-soft:#1c3326; --warn-soft:#3a2f17; --bad-soft:#3d2220; --info-soft:#1b2f3f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding-block:2rem;font-size:.86rem}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:.22rem .5rem;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--surface-2);color:var(--fg);outline:none}
+nav.toc .n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);margin-right:.4rem}
+main{min-width:0;padding-block:2.5rem}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}nav.toc{display:none}}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.2vw,3rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:700;margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--line);display:flex;gap:.7rem;align-items:baseline}
+h2 .num{font-family:var(--f-mono);font-size:.95rem;color:var(--accent);font-weight:500}
+h3{font-size:1.2rem;font-weight:700;margin-top:2rem}
+h4{font-size:1rem;font-weight:700;margin-top:1.2rem}
+p,li{max-width:72ch}
+p{margin:.7rem 0}
+ul,ol{padding-left:1.3rem;margin:.6rem 0}
+li{margin:.25rem 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--surface-2);padding:.1em .35em;border-radius:4px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--accent)}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;color:var(--muted);font-size:.88rem;margin-top:1rem}
+.callout{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:1rem 1.2rem;margin:1.2rem 0;max-width:80ch}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.key{background:var(--accent-soft);border-color:transparent}
+.callout > :first-child{margin-top:0}.callout > :last-child{margin-bottom:0}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.55rem .75rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--surface-2);font-size:.82rem;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:.08rem .5rem;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;min-width:0}
+.box h4{margin-top:0}
+.box ul{margin:.3rem 0}
+pre.code{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow-x:auto;font-size:.8rem;line-height:1.5;font-family:var(--f-mono)}
+.mermaid-wrap{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow-x:auto;margin:1rem 0}
+.mermaid-wrap pre.mermaid{margin:0;background:transparent}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--muted)}
+.decision{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.2rem 1rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.decision .id{font-family:var(--f-mono);font-weight:500;color:var(--accent)}
+.decision .q{font-weight:600}
+.decision .r{grid-column:2;color:var(--muted);font-size:.92rem}
+.decision .r b{color:var(--fg)}
+
+/* ===== Prototipos ===== */
+.proto-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 .8rem}
+.proto-tabs button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.proto-tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.proto-tabs button:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.frame-scroll{overflow-x:auto}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-width:860px;min-height:520px;font-size:.84rem;line-height:1.45}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:.9rem .6rem;display:flex;flex-direction:column;gap:.15rem}
+.side .brand{font-family:var(--f-display);font-weight:700;font-size:1.05rem;padding:.2rem .5rem .8rem}
+.side .brand span{color:var(--accent)}
+.side .it{display:flex;align-items:center;gap:.55rem;padding:.38rem .55rem;border-radius:7px;color:var(--muted)}
+.side .it.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.side .it svg{width:16px;height:16px;flex:none}
+.side .sep{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:.8rem .55rem .2rem}
+.content{padding:1rem 1.2rem;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.9rem}
+.topbar h5{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.search{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.3rem .7rem;color:var(--muted);min-width:220px;font-size:.8rem}
+.btn{display:inline-flex;align-items:center;gap:.3rem;border-radius:7px;padding:.3rem .65rem;font-size:.78rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn.pri{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.wgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem}
+.w{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;min-width:0;position:relative}
+.w h6{margin:0 0 .45rem;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.w .grip{color:var(--line);letter-spacing:-2px}
+.slot{display:grid;grid-template-columns:3.2rem 1fr auto;gap:.5rem;align-items:center;padding:.32rem 0;border-bottom:1px dashed var(--line)}
+.slot:last-child{border-bottom:none}
+.slot .t{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.slot.now{background:var(--accent-soft);border-radius:6px;padding-inline:.35rem;border-bottom-color:transparent}
+.chk{display:flex;gap:.45rem;align-items:flex-start;padding:.22rem 0}
+.chk i{width:13px;height:13px;border:1.5px solid var(--muted);border-radius:4px;flex:none;margin-top:.18rem}
+.alert{display:flex;gap:.5rem;padding:.35rem .5rem;border-radius:7px;margin:.25rem 0;font-size:.8rem}
+.alert.b{background:var(--bad-soft)}.alert.w{background:var(--warn-soft)}.alert.i{background:var(--info-soft)}
+.aibar{display:flex;gap:.5rem;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:.5rem .7rem;margin-top:.7rem;color:var(--muted)}
+.aibar b{color:var(--accent)}
+/* cuaderno */
+.gb-tabs{display:flex;gap:.2rem;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.gb-tabs span{padding:.35rem .7rem;font-size:.78rem;color:var(--muted);border-radius:6px 6px 0 0}
+.gb-tabs span.on{background:var(--surface);border:1px solid var(--line);border-bottom-color:var(--surface);margin-bottom:-1px;color:var(--fg);font-weight:600}
+.gb{border-collapse:separate;border-spacing:0;font-size:.78rem;background:var(--surface);width:100%}
+.gb th,.gb td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:.28rem .45rem;white-space:nowrap}
+.gb th{background:var(--surface-2);font-size:.7rem;text-align:center;vertical-align:bottom}
+.gb th.cat{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em}
+.gb td{text-align:center;font-family:var(--f-mono);font-size:.76rem}
+.gb td.name{text-align:left;font-family:var(--f-body);font-size:.8rem;position:sticky;left:0;background:var(--surface)}
+.gb td.calc{background:var(--accent-soft);font-weight:600}
+.gb td.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.gb td.range{background:var(--info-soft)}
+.gb td.low{color:var(--bad);font-weight:600}
+.gb .ic{font-family:var(--f-body)}
+.gb small{display:block;font-weight:400;color:var(--muted);font-size:.64rem}
+.formula{display:flex;gap:.5rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .6rem;margin-bottom:.55rem;font-family:var(--f-mono);font-size:.76rem}
+.formula b{font-family:var(--f-body);color:var(--muted);font-weight:600}
+.bulk{display:flex;gap:.4rem;align-items:center;background:var(--fg);color:var(--bg);border-radius:9px;padding:.4rem .7rem;margin-top:.6rem;font-size:.78rem;width:max-content}
+.bulk .btn{background:transparent;color:var(--bg);border-color:var(--muted)}
+/* ficha */
+.prof{display:grid;grid-template-columns:240px minmax(0,1fr);gap:.8rem}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--chalk-soft);color:var(--chalk);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.4rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;font-size:.8rem;margin-top:.5rem}
+.kv span:nth-child(odd){color:var(--muted)}
+.lock{display:flex;gap:.4rem;align-items:center;font-size:.76rem;background:var(--surface-2);border-radius:7px;padding:.4rem .55rem;margin-top:.6rem;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:.38rem}
+.bar{display:grid;grid-template-columns:5.5rem 1fr 2.2rem;gap:.5rem;align-items:center;font-size:.76rem}
+.bar .tr{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.timeline{border-left:2px solid var(--line);padding-left:.8rem;display:flex;flex-direction:column;gap:.45rem;font-size:.78rem}
+.timeline div b{font-family:var(--f-mono);font-weight:500;color:var(--muted);font-size:.7rem;display:block}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.col{background:var(--surface-2);border-radius:10px;padding:.55rem;display:flex;flex-direction:column;gap:.45rem}
+.col h6{margin:0 .2rem .2rem;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;font-size:.8rem}
+.card .tags{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}
+.card .due{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);margin-top:.3rem;display:flex;justify-content:space-between}
+.card .due.over{color:var(--bad)}
+.views{display:flex;gap:.2rem;background:var(--surface-2);border-radius:8px;padding:.15rem}
+.views span{padding:.2rem .6rem;border-radius:6px;font-size:.76rem;color:var(--muted)}
+.views span.on{background:var(--surface);color:var(--fg);font-weight:600}
+/* chat */
+.chat{display:grid;grid-template-columns:190px minmax(0,1fr);gap:.8rem}
+.agents{display:flex;flex-direction:column;gap:.25rem}
+.agents div{padding:.35rem .5rem;border-radius:7px;font-size:.78rem;color:var(--muted)}
+.agents div.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.msgs{display:flex;flex-direction:column;gap:.6rem}
+.msg{max-width:88%;padding:.55rem .75rem;border-radius:10px;font-size:.8rem}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--surface)}
+.msg.a{background:var(--surface);border:1px solid var(--line)}
+.proposal{border:1px dashed var(--chalk);background:var(--chalk-soft);border-radius:9px;padding:.55rem .7rem;margin-top:.5rem}
+.proposal .row{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0;border-bottom:1px solid var(--line);font-size:.78rem}
+.proposal .row:last-of-type{border-bottom:none}
+.ctx{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem}
+.fake{font-size:.75rem;color:var(--muted);margin:.5rem 0 0}
+@media (prefers-reduced-motion:no-preference){.proto-tabs button{transition:background .15s}}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Índice">
+  <a href="#vision"><span class="n">01</span>Visión</a>
+  <a href="#idoceo"><span class="n">02</span>iDoceo</a>
+  <a href="#4docent"><span class="n">03</span>4Docent</a>
+  <a href="#google"><span class="n">04</span>Google</a>
+  <a href="#arquitectura"><span class="n">05</span>Arquitectura</a>
+  <a href="#tecnologia"><span class="n">06</span>Comparativa</a>
+  <a href="#datos"><span class="n">07</span>Base de datos</a>
+  <a href="#modulos"><span class="n">08</span>Módulos</a>
+  <a href="#interfaz"><span class="n">09</span>Interfaz</a>
+  <a href="#seguridad"><span class="n">10</span>Seguridad</a>
+  <a href="#costes"><span class="n">11</span>Costes</a>
+  <a href="#plan"><span class="n">12</span>Plan</a>
+  <a href="#riesgos"><span class="n">13</span>Riesgos</a>
+  <a href="#decisiones"><span class="n">14</span>Decisiones</a>
+</nav>
+
+<main>
+<header>
+  <p class="eyebrow">Fase 0 · Investigación y diseño · sin código</p>
+  <h1>AulaIA: propuesta de producto y arquitectura</h1>
+  <p class="lede">Plataforma de gestión docente para ESO y Bachillerato: cuaderno de calificaciones al nivel de iDoceo, evaluación competencial configurable por comunidad autónoma, organización con Google Calendar y un sistema de agentes de IA con permisos y privacidad por diseño.</p>
+  <div class="meta"><span>Versión 0.1 · 30 nov 2026</span><span>Estado: <span class="pill ok">Aprobada el 30/11/2026</span> (D-03 pendiente: comunidad autónoma)</span><span>Nombre de trabajo «AulaIA» (decisión D-01)</span></div>
+  <div class="callout key">
+    <p><b>Cómo leer este documento.</b> Cada apartado termina en recomendaciones concretas. Lo que necesito que decidas está reunido en el <a href="#decisiones">apartado 14</a>. Todo lo marcado como <span class="pill ok">verificado</span> se ha comprobado en fuentes públicas el 30/11/2026; lo marcado como <span class="pill warn">a verificar</span> es una inferencia o depende de información no pública. No se ha escrito código.</p>
+  </div>
+</header>
+
+<!-- ================= 1 ================= -->
+<h2 id="vision"><span class="num">01</span>Visión general del producto</h2>
+<p>AulaIA es el entorno de trabajo diario del profesor de secundaria: abre la aplicación por la mañana, ve su jornada, pasa lista, califica, planifica, documenta y delega en la IA el trabajo repetitivo, sin que la IA sea imprescindible para nada de lo anterior.</p>
+<div class="grid2">
+  <div class="box"><h4>Qué la diferencia</h4>
+    <ul>
+      <li><b>Cuaderno rápido y sin conexión</b> (como iDoceo), pero en web, Windows, Android, iPad y Mac, sincronizado.</li>
+      <li><b>Currículo oficial como datos versionados</b>: estatal + 17 comunidades, con vigencia y fuente BOE/boletín.</li>
+      <li><b>Cálculo de notas transparente</b>: cada nota final puede «explicarse» hasta el último instrumento.</li>
+      <li><b>IA con permisos</b>: cada agente declara qué lee y qué escribe; toda escritura es una propuesta que el profesor aprueba.</li>
+      <li><b>Privacidad por defecto</b>: los datos de alumnos se seudonimizan antes de salir hacia un proveedor de IA.</li>
+    </ul></div>
+  <div class="box"><h4>Para quién, en orden</h4>
+    <ol>
+      <li>Profesor individual (uso personal, gratuito o de bajo coste).</li>
+      <li>Departamento (rúbricas, programaciones e instrumentos compartidos).</li>
+      <li>Centro educativo (administración, separación de datos, contrato de encargado de tratamiento).</li>
+    </ol>
+    <p class="src">La arquitectura soporta los tres desde el día 1 (multi-organización), pero el producto se valida primero con el profesor individual.</p></div>
+</div>
+<h3>Principios aplicados a decisiones concretas</h3>
+<div class="tbl"><table>
+<tr><th>Principio</th><th>Consecuencia en el diseño</th></tr>
+<tr><td>Modular y ampliable</td><td>Monolito modular (un backend, módulos con fronteras estrictas) en lugar de microservicios: menos coste y complejidad, misma capacidad de crecer.</td></tr>
+<tr><td>Coste mínimo</td><td>Todo el software base es libre (PostgreSQL, React, Tauri, Capacitor). Servicios gestionados solo donde ahorran trabajo y siempre con salida (todo es Postgres estándar + S3).</td></tr>
+<tr><td>Datos de menores</td><td>Minimización, cifrado por campo de categorías especiales, auditoría, IA sin datos identificativos por defecto, servidores en la UE.</td></tr>
+<tr><td>IA transversal, no imprescindible</td><td>Cada acción de un agente es también una acción manual de la interfaz. Si el proveedor de IA cae, la aplicación funciona igual.</td></tr>
+<tr><td>Nada ficticio</td><td>Registro de funcionalidades con estados; una integración solo pasa a «Completada» con pruebas contra el servicio real.</td></tr>
+</table></div>
+
+<!-- ================= 2 ================= -->
+<h2 id="idoceo"><span class="num">02</span>Análisis funcional de iDoceo</h2>
+<p>iDoceo se define como «cuaderno de notas y planificador» para iPad, iPhone y Mac. Es de compra única, sin suscripción, y almacena los datos en el dispositivo; la sincronización opcional pasa por servidores de Apple. No hay versión para Windows, Android ni web.</p>
+<div class="tbl"><table>
+<tr><th>Área</th><th>Lo que ofrece iDoceo (verificado en su web)</th><th>Qué reproducimos</th><th>Qué mejoramos</th></tr>
+<tr><td>Cuaderno</td><td>Tipos de nota mixtos (números, texto, iconos, colores); pestañas; copiar/mover/reutilizar columnas; anotaciones y evidencias por celda; plantillas de clase.</td><td>Todo: columnas tipadas, pestañas, plantillas, notas por celda con adjuntos.</td><td>Edición masiva tipo hoja de cálculo (rango, relleno, pegar desde Excel), deshacer ilimitado e historial por celda.</td></tr>
+<tr><td>Cálculos</td><td>Medias simples y ponderadas, condiciones y fórmulas propias (funciones como <code>PICKEDCOLUMN</code>, <code>COLDATE</code>, <code>ICONRESULT</code>).</td><td>Motor de fórmulas propio y seguro, con funciones equivalentes en español.</td><td>Vista «¿de dónde sale esta nota?» que desglosa cada cálculo; validación de fórmulas antes de guardar.</td></tr>
+<tr><td>Rúbricas</td><td>Rúbricas propias o de una biblioteca compartida; uso en evaluación y coevaluación.</td><td>Rúbricas, listas de cotejo y escalas.</td><td>Rúbricas ligadas a criterios oficiales: al puntuar la rúbrica se actualiza el criterio.</td></tr>
+<tr><td>Competencias</td><td><span class="pill warn">No encontrado</span> en las páginas públicas consultadas como función destacada.</td><td>—</td><td>Evaluación por criterios y competencias como núcleo, no como añadido.</td></tr>
+<tr><td>Asistencia</td><td>Lista desde plano de aula; hasta 10 planos por clase; resumen por periodo; grupos aleatorios.</td><td>Plano de aula, pase de lista en un toque, retrasos, justificaciones.</td><td>Alertas automáticas de absentismo según umbral configurable por centro/comunidad.</td></tr>
+<tr><td>Planificador</td><td>Diario de clase, planificador de lecciones, horarios multi-semana y rotativos, festivos, vistas día/semana/mes, notas manuscritas.</td><td>Diario, horarios rotativos, calendario escolar.</td><td>Diario enlazado con la programación de aula y con la situación de aprendizaje en curso.</td></tr>
+<tr><td>Calendario</td><td>Integración con iCal y Google Calendar.</td><td>Sincronización bidireccional con Google Calendar.</td><td>Calendarios separados por tipo (exámenes, reuniones…) y detección de conflictos.</td></tr>
+<tr><td>Informes</td><td>Informes individuales, de clase y de grupo; exportación PDF, XLS, CSV; envío por correo.</td><td>Informes y exportaciones equivalentes.</td><td>Formatos abiertos (ODS/ODT además de XLSX/DOCX) y plantillas por comunidad.</td></tr>
+<tr><td>Integraciones</td><td>Google Classroom, Moodle, Microsoft Teams; importación CSV/XLS/XLSX; ficheros de EdPuzzle, Socrative, Quizizz; integración con ChatGPT y Google Gemini.</td><td>Importación CSV/XLSX desde el inicio; Classroom como integración futura.</td><td>IA integrada con control de privacidad y permisos por agente.</td></tr>
+<tr><td>Datos</td><td>Local en el dispositivo; «no es una plataforma online ni tiene servidores con datos personales».</td><td>Funcionamiento sin conexión.</td><td>Multi-dispositivo y multi-plataforma; trabajo en equipo (departamento, centro).</td></tr>
+</table></div>
+<div class="callout warn"><p><b>Propiedad intelectual.</b> Reproducimos conceptos funcionales, que no son protegibles, con implementación, nombres de funciones, iconos y diseño visual propios. No usaremos capturas, textos ni recursos de iDoceo.</p></div>
+<p class="src">Fuentes: <a href="https://www.idoceo.net/es/">idoceo.net/es</a> · <a href="https://www.idoceo.net/es/index.php/en/features">catálogo de funciones</a> · <a href="https://apps.apple.com/mx/app/idoceo-cuaderno-del-profesor/id477120941">App Store</a> · <a href="https://www.educa.jcyl.es/crol/es/recursos-educativos/primeros-pasos-idoceo.ficheros/1654858-1.%20Primero%20pasos%20en%20iDoceo.pdf">CROL JCyL, primeros pasos</a>. No se pudo leer el manual completo; el detalle de tipos de columna y estadísticas queda <span class="pill warn">a verificar</span>.</p>
+
+<!-- ================= 3 ================= -->
+<h2 id="4docent"><span class="num">03</span>Análisis técnico y funcional de 4Docent</h2>
+<p>4Docentes (titular: ONCE IDEAS, S.L., Granada) es una plataforma SaaS de herramientas de IA para docentes con un cuaderno de profesor sencillo. La página <code>app.4docent.es/ia/</code> se renderiza con JavaScript tras el inicio de sesión y no devuelve contenido a una consulta pública, así que el catálogo procede de la web pública, el centro de ayuda y los documentos legales.</p>
+<h3>Agentes y herramientas</h3>
+<div class="tbl"><table>
+<tr><th>Herramienta</th><th>Qué hace</th></tr>
+<tr><td>Asistente virtual</td><td>Chat para dudas pedagógicas y de normativa (LOMLOE, decretos autonómicos), ideas de actividades; consulta «libros conectados»; lectura en voz alta.</td></tr>
+<tr><td>Programaciones didácticas</td><td>Programación anual por etapa, materia y comunidad; exporta a Google Docs, Word y PDF.</td></tr>
+<tr><td>Situaciones de aprendizaje</td><td>Sesiones, rúbrica y gamificación; «Retos» en FP.</td></tr>
+<tr><td>Rúbricas</td><td>Generación; exporta a Excel o Classroom.</td></tr>
+<tr><td>Exámenes y test</td><td>Seis tipos de pregunta, solucionario, modo práctica con corrección por IA, PDF.</td></tr>
+<tr><td>Oposiciones</td><td>Temario (62 especialidades) y supuestos prácticos corregidos por criterios.</td></tr>
+<tr><td>Otras (centro de ayuda)</td><td>Generador de actividades, comprobador de currículo, solucionario de libros, presentaciones (PowerPoint), mapas conceptuales, cine fórum, índice curricular, proyecto intermodular y unidades de trabajo de FP.</td></tr>
+<tr><td>Cuaderno del profesor</td><td>Notas ponderadas, asistencia, agenda, diario e informes de evaluación con IA (7 idiomas).</td></tr>
+</table></div>
+<h3>Ficha técnica</h3>
+<div class="tbl"><table>
+<tr><th>Pregunta</th><th>Respuesta</th><th>Estado</th></tr>
+<tr><td>Modelos de IA</td><td>La política de privacidad declara como proveedores: Google (Gemini, Imagen, voz), Microsoft Azure en Suecia (modelos de OpenAI), OpenAI (respaldo y dictado), Anthropic (texto) y ElevenLabs (voz). No indica qué modelo usa cada herramienta.</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>API pública documentada</td><td>No existe en ninguna página consultada.</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>Conector para asistentes de IA</td><td>Conector para ChatGPT y Claude con OAuth 2.1: permite <b>crear, consultar y leer programaciones</b> desde esos asistentes. No da acceso a otros materiales, clases ni pagos. Token de acceso de 1 hora; renovación 30 días.</td><td><span class="pill ok">verificado</span> (por la descripción, probablemente un servidor MCP: <span class="pill warn">a verificar</span>)</td></tr>
+<tr><td>Autenticación</td><td>Email y contraseña, Google, Apple (iOS), «acceso corporativo» con credenciales de la organización. No se describe 2FA.</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>Integraciones</td><td>Google (inicio de sesión, Classroom, Calendar), exportación a Docs/Word/PDF/Excel/PowerPoint.</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>Precios</td><td>Gratuito (5 generaciones/mes); Premium ~7,50–10 €/mes; Programaciones ~12,50–25 €/mes; Oposiciones ~15–30 €/mes; centros a medida.</td><td><span class="pill warn">precios con descuento, interpretar con cautela</span></td></tr>
+<tr><td>Límites</td><td>«Uso razonable» incluso en planes de pago: 8 programaciones nuevas y 120 situaciones por 30 días; volumen de IA «de un docente muy intensivo».</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>Condiciones relevantes</td><td>Permite usar asistentes de IA «dentro de los límites». Prohíbe la extracción masiva de contenido, eludir límites, compartir cuenta y generar materiales de forma sistemática para terceros o para venta.</td><td><span class="pill ok">verificado</span></td></tr>
+<tr><td>Protección de datos</td><td>Servidores en la UE (netcup, Alemania; Cloudflare; Azure Suecia). Analítica PostHog registra las peticiones a la IA. Contrato de encargado disponible para centros.</td><td><span class="pill ok">verificado</span></td></tr>
+</table></div>
+<h3>Posibilidades de integración</h3>
+<div class="tbl"><table>
+<tr><th>Vía</th><th>Viabilidad</th><th>Detalle</th></tr>
+<tr><td>A. API oficial</td><td><span class="pill bad">No disponible</span></td><td>No hay API pública ni documentación para desarrolladores.</td></tr>
+<tr><td>B. Mecanismo autorizado</td><td><span class="pill warn">Posible, requiere acuerdo</span></td><td>Su conector OAuth 2.1 está pensado para ChatGPT y Claude. Que AulaIA actúe como cliente de ese conector exigiría que 4Docent nos registre como aplicación cliente. Hay que pedirlo por escrito. Alcance máximo: programaciones.</td></tr>
+<tr><td>C. Enlaces externos</td><td><span class="pill ok">Viable hoy</span></td><td>Accesos directos a sus herramientas desde nuestro panel y desde cada módulo; el profesor trabaja allí con su cuenta e importa a AulaIA lo exportado (Word/PDF/Excel).</td></tr>
+<tr><td>D. Agentes propios</td><td><span class="pill ok">Viable, recomendado</span></td><td>Nuestros agentes cubren las mismas tareas usando nuestro currículo versionado y los datos del cuaderno, que 4Docent no tiene.</td></tr>
+</table></div>
+<div class="callout key"><p><b>Recomendación:</b> D como base, C desde la Fase 6 (enlaces e importación de documentos exportados) y solicitud formal a 4Docent para explorar B. Nada de scraping ni automatización de su interfaz. Además, nuestro propio servidor MCP permitiría al profesor usar AulaIA desde Claude o ChatGPT, igual que hace 4Docent.</p></div>
+<p class="src">Fuentes: <a href="https://4docent.es/">4docent.es</a> · <a href="https://4docent.es/precios/">precios</a> · <a href="https://4docent.es/terminos-y-condiciones/">términos</a> · <a href="https://4docent.es/politica-de-privacidad/">privacidad</a> · <a href="https://4docent.es/uso-razonable/">uso razonable</a> · <a href="https://4docent.es/ayuda/">ayuda</a>. Para verificar el catálogo de <code>app.4docent.es/ia/</code> haría falta que tú revisaras la aplicación con tu cuenta.</p>
+
+<!-- ================= 4 ================= -->
+<h2 id="google"><span class="num">04</span>Posibilidades reales de integración con Google</h2>
+<h3>Google Calendar (Calendar API v3 + OAuth 2.0)</h3>
+<p>Todo lo que pide el encargo es técnicamente posible con la API oficial. La cuestión es <b>qué permisos pedir</b>, porque determinan la verificación de Google y la confianza del profesor.</p>
+<div class="tbl"><table>
+<tr><th>Permiso (scope)</th><th>Para qué</th><th>Propuesta</th></tr>
+<tr><td><code>openid email profile</code></td><td>Iniciar sesión con Google.</td><td>Siempre (no sensible).</td></tr>
+<tr><td><code>calendar.app.created</code></td><td>Crear calendarios secundarios propios de la app («AulaIA · Exámenes», «· Reuniones»…) y gestionar sus eventos.</td><td><b>Por defecto.</b> Cubre crear, modificar, eliminar y sincronizar en dos direcciones todo lo que genera AulaIA.</td></tr>
+<tr><td><code>calendar.calendarlist.readonly</code> + <code>calendar.events.readonly</code></td><td>Importar eventos de los calendarios existentes del profesor.</td><td>Opcional, solicitado solo al activar «Importar mis calendarios» (autorización incremental).</td></tr>
+<tr><td><code>calendar.events.owned</code></td><td>Escribir en calendarios del usuario que no ha creado la app.</td><td>Solo si decides que AulaIA escriba en el calendario principal (D-09).</td></tr>
+<tr><td><code>calendar</code> (completo)</td><td>Acceso total.</td><td><b>No se pide.</b></td></tr>
+</table></div>
+<h4>Mecanismo de sincronización</h4>
+<ul>
+  <li><b>Sincronización incremental</b> con <code>syncToken</code> (solo cambios desde la última vez); si Google responde 410, resincronización completa.</li>
+  <li><b>Avisos push</b> (<code>events.watch</code>) que despiertan al sincronizador; los canales caducan y se renuevan, con sondeo periódico de respaldo.</li>
+  <li><b>Sin duplicados</b>: cada evento creado lleva <code>extendedProperties.private.aulaiaId</code>; una tabla de vínculos relaciona nuestro ID con el de Google y su <code>etag</code>.</li>
+  <li><b>Conflictos</b>: escrituras condicionadas por <code>etag</code>. Si ambos lados cambiaron, se aplica la política elegida (por defecto, gana el último cambio y el otro queda en el historial; en exámenes y evaluaciones se pregunta al profesor).</li>
+  <li><b>Cambios externos</b>: si alguien mueve un examen en Google, AulaIA lo detecta y avisa en el panel.</li>
+</ul>
+<div class="mermaid-wrap"><pre class="mermaid">
+sequenceDiagram
+  participant P as Profesor
+  participant A as AulaIA (API)
+  participant S as Sincronizador
+  participant G as Google Calendar
+  P->>A: Crea examen 3ºB (12 dic)
+  A->>A: Guarda evento + cola "sync"
+  S->>G: events.insert (aulaiaId en extendedProperties)
+  G-->>S: id + etag
+  S->>A: Guarda vínculo (id Google, etag)
+  G--)S: Aviso push: hay cambios
+  S->>G: events.list (syncToken)
+  G-->>S: Examen movido al 13 dic (etag nuevo)
+  S->>A: Actualiza evento, registra cambio externo
+  A-->>P: Aviso: "Examen 3ºB movido en Google"
+</pre></div>
+<h4>Verificación de Google</h4>
+<p>Los permisos de lectura y escritura de eventos se consideran <b>sensibles</b>: la aplicación debe pasar la verificación de Google (política de privacidad, dominio propio verificado, vídeo de demostración; el proceso suele tardar unos días). Mientras tanto, en modo «prueba» admite hasta 100 usuarios de prueba, con la limitación de que los tokens de renovación caducan a los 7 días. No pediremos permisos «restringidos», que exigen auditoría de seguridad de pago.</p>
+<h3>Otras integraciones de Google</h3>
+<div class="tbl"><table>
+<tr><th>Servicio</th><th>Uso</th><th>Cuándo</th></tr>
+<tr><td>Google Tasks API</td><td>Reflejar las tareas del profesor en Google Tasks.</td><td>Opcional, Fase 4+. Por defecto, las tareas con fecha aparecen en el calendario «AulaIA · Tareas».</td></tr>
+<tr><td>Google Drive (<code>drive.file</code>)</td><td>Guardar exportaciones en Drive; solo ve los archivos que crea la app.</td><td>Fase 5.</td></tr>
+<tr><td>Google Classroom API</td><td>Importar listas y publicar tareas o notas.</td><td>Posterior; requiere permisos adicionales y valoración de privacidad.</td></tr>
+</table></div>
+<p class="src">Fuentes: <a href="https://developers.google.com/workspace/calendar/api/auth">Calendar API, scopes</a> · <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification">verificación de scopes sensibles</a> · <a href="https://support.google.com/cloud/answer/13807380">permisos mínimos</a>. La clasificación exacta de <code>calendar.app.created</code> como sensible o no está <span class="pill warn">a verificar</span> en la consola al registrar la app.</p>
+
+<!-- ================= 5 ================= -->
+<h2 id="arquitectura"><span class="num">05</span>Propuesta de arquitectura</h2>
+<p><b>Una sola base de código cliente</b> (React + TypeScript) que se publica como web instalable (PWA), aplicación de escritorio (Tauri) y aplicación móvil (Capacitor). <b>Datos locales</b> en SQLite dentro del dispositivo, sincronizados con un <b>PostgreSQL central</b>, para que el cuaderno funcione sin conexión. <b>Un backend</b> organizado en módulos concentra la lógica de dominio, las integraciones y la IA.</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+flowchart LR
+  subgraph Clientes["Clientes (una base de código React/TS)"]
+    W["Web / PWA"]
+    D["Escritorio · Tauri<br/>Windows · macOS · Linux"]
+    M["Móvil · Capacitor<br/>Android · iOS/iPadOS"]
+  end
+  L[("SQLite local<br/>cifrado")]
+  W & D & M --- L
+  L <-->|"sincronización<br/>(PowerSync)"| SY["Servicio de sincronización"]
+  W & D & M -->|"HTTPS · JWT"| API["API AulaIA<br/>monolito modular · TypeScript"]
+  SY <--> PG[("PostgreSQL<br/>+ RLS + pgvector")]
+  API <--> PG
+  API --> Q["Cola de trabajos<br/>(pg-boss, en Postgres)"]
+  Q --> WK["Workers:<br/>Google sync · informes · IA"]
+  API --> AU["Auth<br/>(OIDC · MFA)"]
+  API --> S3[("Almacenamiento<br/>S3 compatible")]
+  WK --> GC["Google Calendar API"]
+  API --> AIG["Pasarela IA<br/>seudonimización · auditoría"]
+  AIG --> LLM["Proveedores IA<br/>Claude · Mistral · local"]
+</pre></div>
+<div class="grid2">
+  <div class="box"><h4>Por qué monolito modular</h4><p>Un único despliegue y una sola base de datos reducen coste y fallos. Cada módulo (cuaderno, evaluación, calendario…) expone una interfaz interna y publica eventos de dominio. Si un módulo necesitara escalar aparte, se extrae sin rehacer el resto.</p></div>
+  <div class="box"><h4>Por qué local-first</h4><p>Pasar lista o calificar en un aula sin wifi es habitual. Las escrituras se aplican al instante en local y suben al servidor, que valida y resuelve conflictos. La lectura nunca espera a la red.</p></div>
+  <div class="box"><h4>Por qué Postgres en el centro</h4><p>Relacional (el modelo educativo lo es), seguridad por filas (RLS) para aislar centros, búsqueda vectorial para la IA, colas y auditoría en el mismo motor. Es estándar: se migra a cualquier proveedor.</p></div>
+  <div class="box"><h4>Extensibilidad</h4><p>Registros declarativos para <b>agentes</b>, <b>herramientas</b>, <b>widgets</b>, <b>tipos de columna</b>, <b>comunidades autónomas</b> y <b>proveedores de IA</b>. Añadir uno es añadir una definición y su implementación, no tocar el núcleo.</p></div>
+</div>
+<h3>Sistema de agentes</h3>
+<p>Cada agente es una definición versionada. El orquestador (asistente general) decide a qué especialista delegar y solo le pasa el contexto que su definición autoriza.</p>
+<pre class="code">{
+  "id": "agente.evaluacion",
+  "version": "1.0.0",
+  "nombre": "Evaluación",
+  "especialidad": "Diseño de instrumentos, rúbricas y análisis de criterios",
+  "instrucciones": "prompts/evaluacion.md",
+  "modelo": { "preferido": "equilibrado", "alternativo": "economico" },
+  "herramientas": ["curriculo.buscar", "rubricas.crear_borrador", "cuaderno.leer_agregados"],
+  "contexto": ["curriculo", "programacion_activa", "cuaderno.agregados"],
+  "permisos": {
+    "lectura": ["curriculo:*", "rubricas:propias", "cuaderno:agregados"],
+    "escritura": ["rubricas:borrador"]
+  },
+  "datos_alumnado": "seudonimizados",
+  "autonomia": "propone",           // propone | actua_con_confirmacion | actua_y_registra
+  "limites": { "tokens_mes": 400000, "acciones_por_ejecucion": 10 }
+}</pre>
+<ul>
+  <li><b>Herramientas tipadas</b> con esquema validado; el permiso se comprueba en el servidor, no en el prompt.</li>
+  <li><b>Escrituras como propuestas</b>: el agente genera un cambio (crear 3 eventos, una rúbrica…) que el profesor ve y aprueba. La autonomía puede subir por agente y por tipo de acción.</li>
+  <li><b>Historial</b>: cada ejecución guarda agente, versión, herramientas usadas, datos enviados (ya seudonimizados), coste y resultado.</li>
+  <li><b>Automatizaciones</b>: reglas «cuando ocurra X, haz Y» (p. ej., «al crear un examen, crea una tarea de corrección a +7 días»), con o sin IA.</li>
+  <li><b>MCP</b>: las mismas herramientas se exponen como servidor MCP (para usar AulaIA desde Claude u otros clientes) y el orquestador puede consumir servidores MCP externos autorizados.</li>
+</ul>
+
+<!-- ================= 6 ================= -->
+<h2 id="tecnologia"><span class="num">06</span>Comparativa tecnológica</h2>
+<p>Licencia: <span class="pill ok">libre</span> software libre sin coste · <span class="pill info">plan gratis</span> servicio con plan gratuito limitado · <span class="pill warn">de pago</span> genera coste.</p>
+<div class="tbl"><table>
+<tr><th>Capa</th><th>Opciones evaluadas</th><th>Recomendación</th><th>Motivo</th></tr>
+<tr><td>Frontend</td><td>React + Vite · SvelteKit · Angular · Flutter</td><td><b>React + TypeScript + Vite</b> <span class="pill ok">libre</span></td><td>Mejor ecosistema para lo que necesitamos: rejillas de datos, editores de documentos (TipTap, Univer), calendario, paneles arrastrables. Compatible con Tauri y Capacitor. Flutter web rinde peor en tablas densas y accesibilidad.</td></tr>
+<tr><td>UI</td><td>Tailwind + Radix/shadcn · MUI · Mantine</td><td><b>Tailwind + Radix (shadcn/ui)</b> + iconos Lucide <span class="pill ok">libre</span></td><td>Componentes accesibles, código propio (sin dependencia de un tema ajeno), temas claro/oscuro y colores personalizables por variables.</td></tr>
+<tr><td>Rejilla del cuaderno</td><td>TanStack Table + Virtual · Glide Data Grid · AG Grid Community · Handsontable</td><td><b>Prueba técnica en Fase 2</b> entre TanStack (DOM, más accesible) y Glide (canvas, más rápido)</td><td>Es la pieza crítica de la experiencia. AG Grid reserva selección de rangos y portapapeles a la versión de pago; Handsontable no es libre para uso comercial.</td></tr>
+<tr><td>Backend</td><td>Node/TypeScript (Hono/Fastify) · NestJS · Python FastAPI · Go</td><td><b>TypeScript + Hono</b> <span class="pill ok">libre</span></td><td>Mismo lenguaje y mismos esquemas de validación (Zod) en cliente, servidor y herramientas de IA; un solo equipo, menos errores.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL · MySQL · MongoDB · Firestore · SQLite (PocketBase)</td><td><b>PostgreSQL 16+</b> con RLS y pgvector <span class="pill ok">libre</span></td><td>Relacional, aislamiento por filas, vectores para IA, auditoría y colas en el mismo motor. Firestore implica dependencia del proveedor; PocketBase no escala a varios centros.</td></tr>
+<tr><td>Proveedor de Postgres</td><td>Supabase · Neon · Hetzner autogestionado · AWS RDS</td><td><b>Supabase (región UE)</b> para empezar; salida a Postgres autogestionado <span class="pill info">plan gratis</span> → <span class="pill warn">de pago</span> en producción</td><td>Incluye Postgres, autenticación, almacenamiento y copias, y todo es código abierto autoalojable. El plan gratuito se pausa por inactividad: sirve para desarrollo, no para producción.</td></tr>
+<tr><td>Autenticación</td><td>Supabase Auth · Keycloak · Better Auth · Auth0/Clerk</td><td><b>Supabase Auth</b> (OIDC, Google, MFA TOTP) <span class="pill ok">libre</span></td><td>Integrada con RLS. Keycloak queda como opción para centros con SSO corporativo (SAML).</td></tr>
+<tr><td>Archivos</td><td>Supabase Storage · Cloudflare R2 · MinIO · S3</td><td><b>Almacenamiento S3 compatible</b> (Supabase Storage al inicio)</td><td>Interfaz estándar S3: cambiar a R2 o MinIO es configuración.</td></tr>
+<tr><td>Sincronización offline</td><td>PowerSync · ElectricSQL · Replicache/Zero · RxDB · propia</td><td><b>PowerSync</b> <span class="pill info">plan gratis / autoalojable</span></td><td>Postgres → SQLite en el cliente con reglas de sincronización por usuario; las escrituras pasan por nuestra API (validación y permisos en servidor). Edición abierta autoalojable si hiciera falta.</td></tr>
+<tr><td>Escritorio</td><td>Tauri 2 · Electron · solo PWA</td><td><b>Tauri 2</b> <span class="pill ok">libre</span></td><td>Instaladores de pocos MB, menos memoria, Rust para el almacenamiento seguro de claves. Electron funciona igual de bien pero pesa diez veces más.</td></tr>
+<tr><td>Móvil y tablet</td><td>Capacitor · Tauri móvil · React Native · solo PWA</td><td><b>Capacitor</b> <span class="pill ok">libre</span></td><td>Reutiliza la misma web; complementos maduros (notificaciones, cámara para fotos de alumnos, SQLite). React Native obligaría a duplicar interfaz.</td></tr>
+<tr><td>Calendario (UI)</td><td>FullCalendar · Schedule-X · propio</td><td><b>FullCalendar</b> (núcleo MIT) <span class="pill ok">libre</span></td><td>Vistas día/semana/mes/agenda, arrastrar y soltar, recurrencias.</td></tr>
+<tr><td>Documentos</td><td>TipTap · ONLYOFFICE Docs · Univer · Collabora</td><td><b>TipTap</b> (textos), <b>Univer</b> (hojas), presentaciones propias sobre el mismo editor; ONLYOFFICE como opción para centros</td><td>Ligero y libre. ONLYOFFICE ofrece fidelidad total con Office pero necesita un servidor pesado (AGPL y límite de conexiones en la edición comunitaria).</td></tr>
+<tr><td>PDF</td><td>Typst · Gotenberg (LibreOffice/Chromium) · pdf-lib</td><td><b>Typst</b> para informes; <b>Gotenberg</b> para convertir DOCX/ODT</td><td>Typst compila plantillas a PDF en milisegundos y de forma reproducible.</td></tr>
+<tr><td>IA</td><td>SDK propio por proveedor · Vercel AI SDK · LangChain</td><td><b>Pasarela propia</b> sobre Vercel AI SDK; Claude como proveedor por defecto; Mistral (UE) y modelo local como alternativas</td><td>Cambiar de proveedor sin tocar los agentes. La pasarela aplica seudonimización, límites de coste y auditoría.</td></tr>
+<tr><td>Despliegue</td><td>Supabase + Hetzner · Fly.io · Railway · AWS</td><td><b>Supabase UE + VPS Hetzner (Alemania)</b> con Docker; frontend en Cloudflare Pages</td><td>Coste bajo y predecible, datos en la UE, nada propietario que impida mudarse.</td></tr>
+<tr><td>Monorepo y calidad</td><td>pnpm + Turborepo · Nx</td><td><b>pnpm + Turborepo</b>; Vitest, Playwright, ESLint, GitHub Actions</td><td>Paquetes compartidos (esquemas, motor de cálculo, currículo) con pruebas en cada cambio.</td></tr>
+</table></div>
+
+<!-- ================= 7 ================= -->
+<h2 id="datos"><span class="num">07</span>Diseño de base de datos</h2>
+<p>Unas 60 tablas en 9 dominios. Todas las tablas con datos de un centro llevan <code>organizacion_id</code> y una política RLS. Identificadores UUIDv7 (ordenables y generables sin conexión), borrado lógico con fecha de purga y columnas de versión para la sincronización.</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+erDiagram
+  ORGANIZACION ||--o{ CENTRO : tiene
+  CENTRO ||--o{ DEPARTAMENTO : agrupa
+  USUARIO ||--o{ MEMBRESIA : tiene
+  ORGANIZACION ||--o{ MEMBRESIA : concede
+  CENTRO ||--o{ GRUPO : "organiza (curso académico)"
+  GRUPO ||--o{ MATRICULA : contiene
+  ALUMNO ||--o{ MATRICULA : cursa
+  MATERIA_CURRICULAR ||--o{ CLASE : "se imparte en"
+  GRUPO ||--o{ CLASE : recibe
+  USUARIO ||--o{ CLASE : "imparte (docente)"
+  CLASE ||--o{ ACTIVIDAD_EVALUABLE : planifica
+  ACTIVIDAD_EVALUABLE ||--o{ INSTRUMENTO : "se evalúa con"
+  INSTRUMENTO ||--o{ PESO_CRITERIO : pondera
+  CRITERIO ||--o{ PESO_CRITERIO : recibe
+  INSTRUMENTO ||--o{ CALIFICACION : produce
+  ALUMNO ||--o{ CALIFICACION : obtiene
+  CALIFICACION ||--o{ HISTORIAL_CALIFICACION : versiona
+  NORMA ||--o{ VERSION_CURRICULO : publica
+  VERSION_CURRICULO ||--o{ MATERIA_CURRICULAR : define
+  MATERIA_CURRICULAR ||--o{ COMPETENCIA_ESPECIFICA : incluye
+  COMPETENCIA_ESPECIFICA ||--o{ CRITERIO : "se concreta en"
+  COMPETENCIA_ESPECIFICA }o--o{ DESCRIPTOR_OPERATIVO : conecta
+  MATERIA_CURRICULAR ||--o{ SABER_BASICO : incluye
+  CLASE ||--o{ SESION_ASISTENCIA : registra
+  SESION_ASISTENCIA ||--o{ ASISTENCIA : detalla
+  USUARIO ||--o{ TAREA : gestiona
+  USUARIO ||--o{ EVENTO : agenda
+  EVENTO ||--o| VINCULO_GOOGLE : sincroniza
+</pre></div>
+<div class="grid2">
+  <div class="box"><h4>Identidad y organización</h4><p class="mono">usuario, perfil_docente, organizacion, centro, departamento, membresia, rol, permiso, rol_permiso, grupo_trabajo, invitacion, sesion_dispositivo</p></div>
+  <div class="box"><h4>Académico</h4><p class="mono">curso_academico, periodo_evaluacion, etapa, nivel, grupo, alumno, tutor_legal, matricula, clase (materia+grupo+docente), clase_alumno, horario, franja_horaria</p></div>
+  <div class="box"><h4>Currículo (versionado)</h4><p class="mono">norma, version_curriculo, competencia_clave, descriptor_operativo, materia_curricular, competencia_especifica, criterio, saber_basico, relaciones criterio↔descriptor y criterio↔saber</p></div>
+  <div class="box"><h4>Evaluación y cuaderno</h4><p class="mono">pestaña, columna, tipo_columna, actividad_evaluable, instrumento, peso_criterio, formula, rubrica, rubrica_nivel, rubrica_descriptor, escala, calificacion, historial_calificacion, observacion, nota_celda</p></div>
+  <div class="box"><h4>Seguimiento</h4><p class="mono">sesion_asistencia, asistencia, retraso, incidencia, plano_aula, medida_diversidad (cifrada), informe, adjunto_alumno</p></div>
+  <div class="box"><h4>Organización</h4><p class="mono">evento, tipo_evento, recurrencia, tarea, subtarea, recordatorio, relacion_tarea, calendario_escolar, festivo, guardia, reunion, acta</p></div>
+  <div class="box"><h4>Programación y documentos</h4><p class="mono">programacion, unidad_didactica, situacion_aprendizaje, sesion_didactica, temporalizacion, recurso, documento, version_documento, plantilla, biblioteca</p></div>
+  <div class="box"><h4>IA</h4><p class="mono">definicion_agente, version_agente, herramienta, concesion_agente, conversacion, mensaje, ejecucion_agente, propuesta_cambio, automatizacion, uso_ia, embedding_documento</p></div>
+  <div class="box"><h4>Plataforma</h4><p class="mono">registro_auditoria (solo inserción), cuenta_externa (tokens cifrados), vinculo_google, preferencia_usuario, widget_panel, consentimiento, politica_retencion, trabajo_programado</p></div>
+</div>
+<h3>Currículo por comunidades: cómo evitar reglas fijas</h3>
+<p>El Real Decreto 217/2022 (ESO) y el 243/2022 (Bachillerato) fijan las enseñanzas mínimas; cada comunidad completa el currículo con su decreto, y varios ya se han modificado. Por eso el currículo es <b>dato con procedencia</b>, nunca código:</p>
+<ul>
+  <li><code>norma</code>: ámbito (estatal o comunidad), rango, boletín, fecha de publicación, URL ELI oficial, vigencia desde/hasta, norma que modifica.</li>
+  <li><code>version_curriculo</code>: qué norma(s) componen el currículo vigente de una comunidad, etapa y curso académico. Un grupo queda anclado a una versión, de modo que un cambio normativo no altera evaluaciones pasadas.</li>
+  <li><b>Reglas configurables por comunidad</b>: escala de calificación (cualitativa en ESO, numérica en Bachillerato, decimales), redondeo, umbral de absentismo, periodos de evaluación, documentos oficiales. Se guardan como configuración con su fuente, no como <code>if</code> en el código.</li>
+  <li><b>Carga</b>: estatal completo primero; después tu comunidad; el resto progresivamente, con revisión humana de cada importación.</li>
+</ul>
+<h3>Cálculo de notas transparente</h3>
+<p>La nota de un criterio sale de los instrumentos que lo evalúan; la de la materia, de los criterios. Cada paso es visible y reproducible:</p>
+<pre class="code">Criterio 2.1 (Matemáticas 3º ESO) — Alumno A-07, 1.ª evaluación
+  Examen T2 ............ 6,5 × peso 50 % = 3,25
+  Rúbrica proyecto ..... 8,0 × peso 30 % = 2,40
+  Observación aula ..... 7,0 × peso 20 % = 1,40
+  ─────────────────────────────────────────────
+  Nota criterio 2.1 = 7,05  → Notable  (escala configurada: ESO, cualitativa)</pre>
+<p>El motor de cálculo es un paquete puro y probado (mismo código en el dispositivo y en el servidor) con un lenguaje de fórmulas propio, sin <code>eval</code>.</p>
+
+<!-- ================= 8 ================= -->
+<h2 id="modulos"><span class="num">08</span>Estructura de módulos</h2>
+<div class="mermaid-wrap"><pre class="mermaid">
+flowchart TB
+  subgraph Producto
+    M1["1 · Panel principal"]
+    M2["2 · Cuaderno"]
+    M3["3 · Alumnos"]
+    M4["4 · Evaluación"]
+    M5["5 · Organización"]
+    M6["6 · Programación"]
+    M7["7 · Documentación"]
+    M8["8 · IA y agentes"]
+    M9["9 · Tareas"]
+    M10["10 · Analítica"]
+    M11["11 · Administración"]
+  end
+  subgraph Núcleo["Servicios transversales"]
+    AUTH["Identidad y permisos"]
+    CUR["Currículo versionado"]
+    CAL["Motor de cálculo"]
+    EVT["Eventos de dominio"]
+    FILES["Archivos"]
+    AUD["Auditoría"]
+    NOTIF["Notificaciones"]
+    SEARCH["Búsqueda"]
+  end
+  M2 --> CAL
+  M4 --> CAL
+  M4 --> CUR
+  M6 --> CUR
+  M2 & M3 & M4 & M5 & M9 --> EVT
+  EVT --> M1
+  EVT --> M10
+  M8 -. "herramientas con permiso" .-> M2 & M4 & M5 & M6 & M7 & M9
+  M5 <--> GC["Google Calendar"]
+</pre></div>
+<p><b>Integración real entre módulos</b> mediante eventos de dominio. Ejemplos:</p>
+<div class="tbl"><table>
+<tr><th>Evento</th><th>Reacciones</th></tr>
+<tr><td><code>examen.creado</code></td><td>Evento en calendario (y Google) · columna en el cuaderno con sus criterios · tarea «Corregir examen» · widget «Próximos exámenes».</td></tr>
+<tr><td><code>asistencia.registrada</code></td><td>Recuento en la ficha del alumno · alerta si supera el umbral de la comunidad · dato para analítica.</td></tr>
+<tr><td><code>calificacion.cambiada</code></td><td>Recalcular notas dependientes · historial · alerta académica si baja de umbral.</td></tr>
+<tr><td><code>reunion.creada</code></td><td>Calendario · tarea de preparación · plantilla de acta en Documentación.</td></tr>
+</table></div>
+
+<!-- ================= 9 ================= -->
+<h2 id="interfaz"><span class="num">09</span>Propuesta de interfaz</h2>
+<p>Menú lateral fijo, contenido denso pero respirable, tarjetas solo donde separan cosas distintas. El cuaderno ocupa toda la pantalla y se maneja con teclado. Temas claro y oscuro (prueba el modo oscuro de tu sistema: los prototipos responden). Todos los nombres y notas son <b>ficticios</b>.</p>
+<div class="proto-tabs" role="tablist" aria-label="Prototipos">
+  <button role="tab" id="t-panel" aria-selected="true" aria-controls="p-panel">Panel principal</button>
+  <button role="tab" id="t-cuaderno" aria-selected="false" aria-controls="p-cuaderno">Cuaderno</button>
+  <button role="tab" id="t-ficha" aria-selected="false" aria-controls="p-ficha">Ficha de alumno</button>
+  <button role="tab" id="t-tareas" aria-selected="false" aria-controls="p-tareas">Tareas (Kanban)</button>
+  <button role="tab" id="t-ia" aria-selected="false" aria-controls="p-ia">Asistente IA</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></symbol>
+</svg>
+
+<template id="sidebar">
+  <div class="brand">Aula<span>IA</span></div>
+  <div class="it" data-k="panel"><svg><use href="#i-home"/></svg>Panel</div>
+  <div class="it" data-k="cuaderno"><svg><use href="#i-book"/></svg>Cuaderno</div>
+  <div class="it" data-k="ficha"><svg><use href="#i-users"/></svg>Alumnos</div>
+  <div class="it" data-k="eval"><svg><use href="#i-check"/></svg>Evaluación</div>
+  <div class="it" data-k="cal"><svg><use href="#i-cal"/></svg>Calendario</div>
+  <div class="it" data-k="tareas"><svg><use href="#i-list"/></svg>Tareas</div>
+  <div class="it" data-k="prog"><svg><use href="#i-map"/></svg>Programación</div>
+  <div class="it" data-k="docs"><svg><use href="#i-doc"/></svg>Documentos</div>
+  <div class="it" data-k="stats"><svg><use href="#i-chart"/></svg>Analítica</div>
+  <div class="sep">Asistente</div>
+  <div class="it" data-k="ia"><svg><use href="#i-spark"/></svg>IA y agentes</div>
+  <div class="sep">Cuenta</div>
+  <div class="it"><svg><use href="#i-gear"/></svg>Ajustes</div>
+</template>
+
+<div class="frame">
+<!-- Panel -->
+<div id="p-panel" role="tabpanel" aria-labelledby="t-panel" class="frame-scroll"><div class="app"><aside class="side" data-on="panel"></aside><div class="content">
+  <div class="topbar"><h5>Martes, 1 de diciembre</h5><div style="display:flex;gap:.5rem"><span class="search">Buscar alumno, grupo, documento… (Ctrl K)</span><span class="btn">Editar panel</span></div></div>
+  <div class="wgrid">
+    <div class="w" style="grid-column:span 2"><h6>Hoy <span class="grip">⋮⋮</span></h6>
+      <div class="slot"><span class="t">08:30</span><span>3º ESO B · Matemáticas</span><span class="pill ok">Hecho</span></div>
+      <div class="slot now"><span class="t">09:25</span><span><b>1º BACH A · Matemáticas I</b><br><span style="color:var(--muted)">Aula 21 · Unidad 4, sesión 3</span></span><span class="btn pri">Pasar lista</span></div>
+      <div class="slot"><span class="t">11:20</span><span>Guardia · Biblioteca</span><span></span></div>
+      <div class="slot"><span class="t">12:15</span><span>3º ESO A · Matemáticas</span><span></span></div>
+      <div class="slot"><span class="t">16:30</span><span>Reunión de departamento</span><span class="pill info">Google</span></div></div>
+    <div class="w" style="grid-column:span 2"><h6>Tareas pendientes <span class="grip">⋮⋮</span></h6>
+      <div class="chk"><i></i><span>Corregir examen T2 · 3º ESO B <span class="pill bad">vence hoy</span></span></div>
+      <div class="chk"><i></i><span>Preparar acta reunión departamento</span></div>
+      <div class="chk"><i></i><span>Revisar adaptación curricular A-12</span></div>
+      <div class="chk"><i></i><span>Subir notas 1.ª evaluación <span class="pill warn">en 3 días</span></span></div></div>
+    <div class="w" style="grid-column:span 2"><h6>Alertas académicas <span class="grip">⋮⋮</span></h6>
+      <div class="alert b">3 alumnos de 3º ESO B por debajo de 5 en el criterio 2.1</div>
+      <div class="alert w">A-04 acumula 9 faltas sin justificar (umbral 10)</div>
+      <div class="alert i">Examen de 1º BACH movido en Google Calendar al 13/12</div></div>
+    <div class="w" style="grid-column:span 3"><h6>Próximos exámenes y entregas <span class="grip">⋮⋮</span></h6>
+      <div class="slot"><span class="t">03/12</span><span>Entrega proyecto estadística · 3º ESO A</span><span class="pill acc">Entrega</span></div>
+      <div class="slot"><span class="t">09/12</span><span>Examen T3 · 3º ESO B</span><span class="pill warn">Examen</span></div>
+      <div class="slot"><span class="t">13/12</span><span>Examen T4 · 1º BACH A</span><span class="pill warn">Examen</span></div></div>
+    <div class="w" style="grid-column:span 3"><h6>Actividad de mis grupos <span class="grip">⋮⋮</span></h6>
+      <div class="bars">
+        <div class="bar"><span>3º ESO A</span><span class="tr"><i style="width:71%"></i></span><span class="mono">7,1</span></div>
+        <div class="bar"><span>3º ESO B</span><span class="tr"><i style="width:58%"></i></span><span class="mono">5,8</span></div>
+        <div class="bar"><span>1º BACH A</span><span class="tr"><i style="width:66%"></i></span><span class="mono">6,6</span></div>
+      </div><p class="fake" style="margin-top:.4rem">Media provisional · 1.ª evaluación</p></div>
+  </div>
+  <div class="aibar"><b>✦ Pregunta o pide algo:</b> «Crea un examen el 9 de diciembre para 3º ESO B con los criterios 2.1 y 2.3»</div>
+</div></div></div>
+
+<!-- Cuaderno -->
+<div id="p-cuaderno" role="tabpanel" aria-labelledby="t-cuaderno" class="frame-scroll" hidden><div class="app"><aside class="side" data-on="cuaderno"></aside><div class="content">
+  <div class="topbar"><h5>3º ESO B · Matemáticas</h5><div style="display:flex;gap:.4rem"><span class="btn">Filtrar</span><span class="btn">Vista: criterios</span><span class="btn">Exportar</span><span class="btn pri">+ Columna</span></div></div>
+  <div class="gb-tabs"><span class="on">1.ª evaluación</span><span>2.ª evaluación</span><span>3.ª evaluación</span><span>Asistencia</span><span>Observaciones</span><span>Final</span></div>
+  <div class="formula"><b>Criterio 2.1 =</b> MEDIA_PONDERADA([Examen T2]:50; [Rúbrica proyecto]:30; [Observación]:20) <span class="pill acc" style="margin-left:auto">Ver desglose</span></div>
+  <div style="overflow-x:auto">
+  <table class="gb">
+    <tr><th rowspan="2" style="text-align:left;min-width:150px">Alumno</th><th colspan="3" class="cat">Instrumentos</th><th colspan="3" class="cat">Criterios</th><th rowspan="2">Asist.</th><th rowspan="2">Nota<br>1.ª ev.</th></tr>
+    <tr><th>Examen T2<small>14/11 · 0–10</small></th><th>Proyecto<small>rúbrica 4 niv.</small></th><th>Observ.<small>icono</small></th><th>C 2.1<small>peso 40 %</small></th><th>C 2.3<small>peso 35 %</small></th><th>C 5.1<small>peso 25 %</small></th></tr>
+    <tr><td class="name">A-01 · Álvarez, Lucía</td><td>8,5</td><td>Nivel 4</td><td class="ic">●●●</td><td class="calc">8,7</td><td class="calc">8,1</td><td class="calc">7,5</td><td>98 %</td><td class="calc">8,2</td></tr>
+    <tr><td class="name">A-02 · Benítez, Marco</td><td class="range">6,0</td><td>Nivel 3</td><td class="ic">●●○</td><td class="calc">6,6</td><td class="calc">6,0</td><td class="calc">7,0</td><td>95 %</td><td class="calc">6,5</td></tr>
+    <tr><td class="name">A-03 · Castro, Irene</td><td class="range sel">4,0</td><td>Nivel 2</td><td class="ic">●○○</td><td class="calc low">4,3</td><td class="calc">5,1</td><td class="calc">5,5</td><td>91 %</td><td class="calc low">4,9</td></tr>
+    <tr><td class="name">A-04 · Díaz, Hugo</td><td class="range">5,5</td><td>Nivel 2</td><td class="ic">●●○</td><td class="calc">5,4</td><td class="calc low">4,6</td><td class="calc">6,0</td><td style="color:var(--warn);font-weight:600">82 %</td><td class="calc">5,3</td></tr>
+    <tr><td class="name">A-05 · Esteban, Noa</td><td>9,5</td><td>Nivel 4</td><td class="ic">●●●</td><td class="calc">9,4</td><td class="calc">9,0</td><td class="calc">8,5</td><td>100 %</td><td class="calc">9,0</td></tr>
+    <tr><td class="name">A-06 · Fuentes, Leo</td><td>7,0</td><td>Nivel 3</td><td class="ic">●●○</td><td class="calc">7,1</td><td class="calc">6,8</td><td class="calc">6,5</td><td>96 %</td><td class="calc">6,8</td></tr>
+    <tr><td class="name" style="color:var(--muted)">Media del grupo</td><td>6,8</td><td>3,0</td><td>—</td><td class="calc">6,9</td><td class="calc">6,6</td><td class="calc">6,8</td><td>94 %</td><td class="calc">6,8</td></tr>
+  </table></div>
+  <div class="bulk">3 celdas seleccionadas <span class="btn">Rellenar</span><span class="btn">Sumar +0,5</span><span class="btn">Añadir observación</span><span class="btn">Historial</span></div>
+  <p class="fake">Las celdas sombreadas en verde son calculadas y no editables; un clic muestra de dónde sale el valor. Teclado: flechas, Intro, Ctrl+C/V desde Excel.</p>
+</div></div></div>
+
+<!-- Ficha -->
+<div id="p-ficha" role="tabpanel" aria-labelledby="t-ficha" class="frame-scroll" hidden><div class="app"><aside class="side" data-on="ficha"></aside><div class="content">
+  <div class="topbar"><h5>Ficha de alumno</h5><div style="display:flex;gap:.4rem"><span class="btn">Informe PDF</span><span class="btn pri">+ Observación</span></div></div>
+  <div class="prof">
+    <div class="w"><div style="display:flex;gap:.7rem;align-items:center"><div class="avatar">IC</div><div><b>Castro, Irene</b><br><span style="color:var(--muted)">A-03 · 3º ESO B</span></div></div>
+      <div class="kv"><span>Materias</span><span>Matemáticas, Tutoría</span><span>Asistencia</span><span>91 % · 2 retrasos</span><span>Incidencias</span><span>1 (leve)</span><span>Tutor/a</span><span>(ficticio) R. Moreno</span></div>
+      <div class="lock">🔒 Medidas de atención a la diversidad · acceso restringido · cada consulta queda registrada</div></div>
+    <div style="display:grid;gap:.7rem;min-width:0">
+      <div class="w"><h6>Evolución por competencia específica</h6>
+        <div class="bars">
+          <div class="bar"><span>CE 1 Resolver</span><span class="tr"><i style="width:62%"></i></span><span class="mono">6,2</span></div>
+          <div class="bar"><span>CE 2 Razonar</span><span class="tr"><i style="width:43%;background:var(--bad)"></i></span><span class="mono">4,3</span></div>
+          <div class="bar"><span>CE 5 Conectar</span><span class="tr"><i style="width:55%"></i></span><span class="mono">5,5</span></div>
+          <div class="bar"><span>CE 8 Comunicar</span><span class="tr"><i style="width:70%"></i></span><span class="mono">7,0</span></div></div></div>
+      <div class="w"><h6>Seguimiento</h6><div class="timeline">
+        <div><b>28/11 · Observación</b>Mejora en el trabajo en grupo del proyecto.</div>
+        <div><b>14/11 · Calificación</b>Examen T2: 4,0 (criterios 2.1, 2.3).</div>
+        <div><b>05/11 · Asistencia</b>Retraso justificado.</div></div></div>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- Tareas -->
+<div id="p-tareas" role="tabpanel" aria-labelledby="t-tareas" class="frame-scroll" hidden><div class="app"><aside class="side" data-on="tareas"></aside><div class="content">
+  <div class="topbar"><h5>Tareas</h5><div style="display:flex;gap:.5rem;align-items:center"><div class="views"><span>Lista</span><span>Calendario</span><span class="on">Tablero</span></div><span class="btn pri">+ Tarea</span></div></div>
+  <div class="kb">
+    <div class="col"><h6>Pendiente <span>4</span></h6>
+      <div class="card"><b>Preparar acta reunión de departamento</b><div class="tags"><span class="pill info">Reunión 01/12</span></div><div class="due"><span>Media</span><span>01/12</span></div></div>
+      <div class="card"><b>Subir notas 1.ª evaluación</b><div class="tags"><span class="pill acc">Administración</span></div><div class="due"><span>Alta</span><span>04/12</span></div></div>
+      <div class="card"><b>Revisar adaptación curricular A-12</b><div class="tags"><span class="pill acc">Alumno A-12</span></div><div class="due"><span>Alta · 2/5 subtareas</span><span>05/12</span></div></div>
+      <div class="card"><b>Pedir material laboratorio</b><div class="tags"><span class="pill acc">Departamento</span><span class="pill info">↻ mensual</span></div><div class="due"><span>Baja</span><span>15/12</span></div></div></div>
+    <div class="col"><h6>En curso <span>2</span></h6>
+      <div class="card"><b>Corregir examen T2</b><div class="tags"><span class="pill acc">3º ESO B</span><span class="pill warn">✦ creada por IA</span></div><div class="due over"><span>Alta · 18/26</span><span>vence hoy</span></div></div>
+      <div class="card"><b>Diseñar SdA «Estadística del barrio»</b><div class="tags"><span class="pill acc">3º ESO A</span></div><div class="due"><span>Media</span><span>10/12</span></div></div></div>
+    <div class="col"><h6>Completada <span>12</span></h6>
+      <div class="card" style="opacity:.7"><b>Rúbrica proyecto estadística</b><div class="due"><span>✓ 27/11</span><span></span></div></div>
+      <div class="card" style="opacity:.7"><b>Tutoría con familia A-04</b><div class="due"><span>✓ 25/11</span><span></span></div></div></div>
+  </div>
+</div></div></div>
+
+<!-- IA -->
+<div id="p-ia" role="tabpanel" aria-labelledby="t-ia" class="frame-scroll" hidden><div class="app"><aside class="side" data-on="ia"></aside><div class="content">
+  <div class="topbar"><h5>Asistente</h5><span class="btn">Historial de actividad</span></div>
+  <div class="chat">
+    <div class="agents"><div class="on">Asistente general</div><div>Programación didáctica</div><div>Legislación educativa</div><div>Evaluación</div><div>Atención a la diversidad</div><div>Exámenes y correcciones</div><div>Tutoría</div><div>Informes</div><div>Organización</div><div style="font-size:.72rem">+ 5 más</div></div>
+    <div class="msgs">
+      <div class="msg u">Crea un examen el 9 de diciembre a 2.ª hora para 3º ESO B con los criterios 2.1 y 2.3, y recuérdame corregirlo.</div>
+      <div class="msg a">Delego en <b>Organización</b> y <b>Evaluación</b>. Esto es lo que haría; no se aplica nada hasta que lo confirmes:
+        <div class="proposal">
+          <div class="row"><span>📅 Evento «Examen T3 · 3º ESO B»</span><span class="mono">09/12 09:25–10:20</span></div>
+          <div class="row"><span>↳ Sincronizar en Google («AulaIA · Exámenes»)</span><span class="pill ok">permitido</span></div>
+          <div class="row"><span>📊 Columna «Examen T3» → C 2.1 (50 %) · C 2.3 (50 %)</span><span class="mono">1.ª ev.</span></div>
+          <div class="row"><span>✓ Tarea «Corregir examen T3», prioridad alta</span><span class="mono">vence 16/12</span></div>
+          <div style="display:flex;gap:.4rem;margin-top:.5rem"><span class="btn pri">Aplicar todo</span><span class="btn">Revisar uno a uno</span><span class="btn">Cancelar</span></div>
+        </div>
+        <div class="ctx"><span class="pill acc">Contexto: horario</span><span class="pill acc">currículo Matemáticas 3º</span><span class="pill info">sin datos personales del alumnado</span></div>
+      </div>
+    </div>
+  </div>
+</div></div></div>
+</div>
+
+<!-- ================= 10 ================= -->
+<h2 id="seguridad"><span class="num">10</span>Modelo de seguridad y privacidad</h2>
+<h3>Roles y acceso</h3>
+<div class="tbl"><table>
+<tr><th>Rol</th><th>Ve</th><th>Puede</th></tr>
+<tr><td>Profesor</td><td>Sus clases y los alumnos matriculados en ellas.</td><td>Calificar, observar, planificar en sus clases.</td></tr>
+<tr><td>Tutor/a</td><td>Además, la ficha completa de su grupo tutorizado.</td><td>Registrar incidencias, informes de tutoría.</td></tr>
+<tr><td>Jefe/a de departamento</td><td>Programaciones y recursos del departamento; estadísticas agregadas.</td><td>Aprobar programaciones, gestionar recursos compartidos.</td></tr>
+<tr><td>Orientación</td><td>Medidas de atención a la diversidad de los alumnos asignados.</td><td>Crear y modificar medidas (datos cifrados).</td></tr>
+<tr><td>Dirección / administración del centro</td><td>Estructura, usuarios, estadísticas del centro.</td><td>Gestionar usuarios, roles, cursos, calendario escolar.</td></tr>
+<tr><td>Administrador de plataforma</td><td>Metadatos técnicos, nunca datos de alumnos.</td><td>Operar el servicio.</td></tr>
+</table></div>
+<p>Los permisos se comprueban tres veces: en la interfaz (comodidad), en la API (autoridad) y en PostgreSQL con RLS (última barrera). Las pruebas de permisos son obligatorias en cada módulo.</p>
+<h3>Medidas técnicas</h3>
+<div class="grid2">
+  <div class="box"><h4>Identidad y sesiones</h4><ul><li>OIDC; inicio con Google o email.</li><li>MFA (TOTP) obligatorio para roles con datos sensibles.</li><li>Tokens de acceso cortos y renovación rotatoria.</li><li>Lista de dispositivos con cierre remoto.</li><li>Bloqueo de la app con PIN o biometría en móvil.</li></ul></div>
+  <div class="box"><h4>Cifrado</h4><ul><li>TLS 1.2+ en tránsito.</li><li>Cifrado en reposo del proveedor (disco y copias).</li><li>Cifrado de campo para diversidad, salud y observaciones marcadas como sensibles.</li><li>Tokens de Google cifrados y nunca enviados al cliente.</li><li>Base local del dispositivo cifrada (SQLCipher).</li></ul></div>
+  <div class="box"><h4>Auditoría y recuperación</h4><ul><li>Registro solo-inserción: quién, qué, cuándo, desde dónde.</li><li>Consultas a datos sensibles también registradas.</li><li>Recuperación a un punto en el tiempo (PITR) + copia diaria cifrada en otro proveedor.</li><li>Prueba de restauración trimestral.</li></ul></div>
+  <div class="box"><h4>Conservación y borrado</h4><ul><li>Política configurable por centro, con valores por defecto documentados.</li><li>Papelera de 30 días, luego purga.</li><li>Exportación completa de los datos del usuario (portabilidad).</li><li>Anonimización de cursos cerrados para estadística histórica.</li></ul></div>
+</div>
+<h3>RGPD, LOPDGDD y datos de menores</h3>
+<ul>
+  <li><b>Roles jurídicos</b>: con centros, el centro o la administración educativa es responsable del tratamiento y AulaIA es encargada (contrato del art. 28 RGPD). Con profesores individuales, el encaje es delicado: el profesor trata datos de alumnos por cuenta de su centro, y muchas administraciones solo permiten herramientas autorizadas. Lo tratamos en riesgos (R-03).</li>
+  <li><b>Base jurídica</b>: función educativa (interés público, art. 6.1.e RGPD) y la disposición adicional 23.ª de la LOPDGDD para el tratamiento por los centros. Datos de salud o NEAE son categorías especiales (art. 9): acceso mínimo y cifrado.</li>
+  <li><b>Evaluación de impacto (EIPD)</b> antes de producción: tratamiento de datos de menores y, potencialmente, de categorías especiales y con IA.</li>
+  <li><b>Minimización</b>: fichas sin DNI ni dirección por defecto; foto opcional; campos extra activables por el centro.</li>
+  <li><b>Sin cuentas de alumnos</b> en las primeras fases.</li>
+  <li><b>Desarrollo y pruebas</b> solo con datos generados ficticios.</li>
+</ul>
+<h3>IA y datos personales</h3>
+<div class="tbl"><table>
+<tr><th>Nivel</th><th>Qué sale hacia el proveedor de IA</th><th>Cuándo se permite</th></tr>
+<tr><td><span class="pill ok">0</span> Sin datos de alumnos</td><td>Currículo, programaciones, textos del profesor.</td><td>Siempre (por defecto).</td></tr>
+<tr><td><span class="pill info">1</span> Seudonimizado</td><td>Notas y observaciones con identificadores sustituidos (A-03); la tabla de correspondencia nunca sale del servidor. Se eliminan nombres en texto libre antes del envío.</td><td>Configurable por el profesor o el centro.</td></tr>
+<tr><td><span class="pill bad">2</span> Identificado</td><td>Datos con nombre.</td><td>Solo con autorización expresa del centro, contrato con el proveedor, sin retención y procesamiento en la UE. Desactivado por defecto.</td></tr>
+</table></div>
+<p>Los análisis de la IA se limitan a lo que muestran los datos (notas, asistencia, criterios). El agente no emite diagnósticos personales, psicológicos ni médicos, y toda conclusión cita el dato en que se basa.</p>
+
+<!-- ================= 11 ================= -->
+<h2 id="costes"><span class="num">11</span>Estimación de costes</h2>
+<div class="callout warn"><p>Precios orientativos a 30/11/2026, a confirmar al contratar. Los de IA proceden de la tarifa pública de Anthropic; los de infraestructura, de las tarifas habituales de cada proveedor.</p></div>
+<div class="tbl"><table>
+<tr><th>Concepto</th><th>Tipo</th><th>Desarrollo</th><th>Piloto (≤ 30 docentes)</th><th>Producción (≤ 500)</th></tr>
+<tr><td>Software base (React, Postgres, Tauri, Capacitor…)</td><td><span class="pill ok">libre</span></td><td>0 €</td><td>0 €</td><td>0 €</td></tr>
+<tr><td>Supabase (Postgres, Auth, Storage, copias)</td><td><span class="pill info">plan gratis</span>→<span class="pill warn">pago</span></td><td>0 €</td><td>~25 $/mes (Pro)</td><td>~25–100 $/mes según uso</td></tr>
+<tr><td>VPS Hetzner (API, workers, sincronización)</td><td><span class="pill warn">pago</span></td><td>0 € (local)</td><td>~5–10 €/mes</td><td>~20–40 €/mes</td></tr>
+<tr><td>PowerSync</td><td><span class="pill info">plan gratis / autoalojable</span></td><td>0 €</td><td>0 €</td><td>0 € autoalojado o plan de pago</td></tr>
+<tr><td>Frontend (Cloudflare Pages)</td><td><span class="pill info">plan gratis</span></td><td>0 €</td><td>0 €</td><td>0 €</td></tr>
+<tr><td>Dominio</td><td><span class="pill warn">pago</span></td><td>—</td><td>~12 €/año</td><td>~12 €/año</td></tr>
+<tr><td>Google Cloud (Calendar API, verificación OAuth)</td><td><span class="pill info">gratis</span></td><td>0 €</td><td>0 €</td><td>0 € (cuota gratuita amplia)</td></tr>
+<tr><td>Errores y monitorización (Sentry / GlitchTip)</td><td><span class="pill info">plan gratis</span></td><td>0 €</td><td>0 €</td><td>0–26 $/mes</td></tr>
+<tr><td>Apple Developer (iOS/macOS)</td><td><span class="pill warn">pago</span></td><td>—</td><td>99 $/año</td><td>99 $/año</td></tr>
+<tr><td>Google Play</td><td><span class="pill warn">pago único</span></td><td>—</td><td>25 $</td><td>—</td></tr>
+<tr><td>Firma de código Windows</td><td><span class="pill warn">pago</span></td><td>—</td><td>~10 $/mes o sin firmar</td><td>~10 $/mes</td></tr>
+<tr><td><b>IA</b> (ver cálculo abajo)</td><td><span class="pill warn">por uso</span></td><td>~5–20 $/mes pruebas</td><td>~45–100 $/mes</td><td>~750–1.750 $/mes</td></tr>
+</table></div>
+<h4>Cálculo del coste de IA por docente</h4>
+<p>Supuesto: 200 interacciones al mes por docente, con ~4.000 tokens de entrada y ~800 de salida cada una (0,8 M de entrada y 0,16 M de salida al mes).</p>
+<div class="tbl"><table>
+<tr><th>Modelo</th><th>Precio entrada / salida (por M tokens)</th><th>Coste docente/mes</th></tr>
+<tr><td>Claude Haiku 5.5 (tareas sencillas)</td><td>0,10 $ / 0,50 $</td><td>≈ 0,16 $</td></tr>
+<tr><td>Claude Sonnet 5.5 (uso general)</td><td>2 $ / 10 $</td><td>≈ 3,20 $</td></tr>
+<tr><td>Claude Opus 5.5 (programaciones complejas)</td><td>4 $ / 20 $</td><td>≈ 6,40 $</td></tr>
+<tr><td><b>Mezcla propuesta</b> (60 % Haiku, 35 % Sonnet, 5 % Opus)</td><td>—</td><td><b>≈ 1,50 $</b>; con caché de prompts, menos</td></tr>
+</table></div>
+<p>Límites mensuales por usuario y por agente para que el coste nunca se dispare. La tabla de producción supone 1,5–3,5 $ por docente activo.</p>
+
+<!-- ================= 12 ================= -->
+<h2 id="plan"><span class="num">12</span>Plan de desarrollo por fases</h2>
+<p>Mantengo tu orden con tres ajustes justificados por dependencias: (1) la <b>PWA instalable y la sincronización</b> nacen en la Fase 1, porque añadir el modo sin conexión después obligaría a rehacer el acceso a datos; (2) la <b>pasarela de IA y la seudonimización</b> se construyen en la Fase 4, junto a «crear tareas desde la IA», y los agentes completos siguen en la Fase 6; (3) la <b>carga del currículo</b> empieza en la Fase 1 porque el cuaderno de la Fase 2 ya evalúa por criterios.</p>
+<div class="tbl"><table>
+<tr><th>Fase</th><th>Contenido</th><th>Se considera terminada cuando…</th></tr>
+<tr><td>0 · Investigación</td><td>Este documento.</td><td>Apruebas las decisiones del apartado 14.</td></tr>
+<tr><td>1 · Fundamentos</td><td>Monorepo, CI, base de datos y migraciones, autenticación con MFA, organizaciones y roles, RLS, auditoría, diseño global (temas, navegación, componentes), PWA, sincronización base, importación del currículo estatal y de tu comunidad.</td><td>Un profesor se registra, crea su centro y grupos, trabaja sin conexión y sincroniza entre dos dispositivos; pruebas de permisos en verde.</td></tr>
+<tr><td>2 · Cuaderno</td><td>Prueba técnica de la rejilla; grupos, alumnos (importación CSV/XLSX), clases, columnas tipadas, pestañas, motor de fórmulas, observaciones, asistencia y plano de aula, historial, exportación.</td><td>Un trimestre ficticio completo calculado igual que en una hoja de referencia.</td></tr>
+<tr><td>3 · Evaluación</td><td>Criterios y competencias en el cuaderno, instrumentos, rúbricas, listas de cotejo, escalas, auto y coevaluación, evaluaciones trimestrales y final, informes individuales y de grupo.</td><td>Notas por criterio y competencia explicables; informes en PDF.</td></tr>
+<tr><td>4 · Organización</td><td>Horarios, calendario escolar, eventos, Google Calendar bidireccional, módulo de Tareas (lista, calendario, Kanban, recurrencias, recordatorios), automatizaciones sin IA, pasarela de IA mínima.</td><td>Sincronización probada contra una cuenta de Google real; pruebas de conflicto y duplicados.</td></tr>
+<tr><td>5 · Programación y documentos</td><td>Programaciones, unidades, situaciones de aprendizaje enlazadas al currículo, temporización; editor de textos, hojas, presentaciones, plantillas, PDF, bibliotecas.</td><td>Programación de una materia exportada a DOCX/ODT/PDF con trazabilidad a criterios oficiales.</td></tr>
+<tr><td>6 · IA</td><td>Asistente general, 14 agentes, registro de agentes, permisos, historial, propuestas de cambio, automatizaciones con IA, enlaces e importación desde 4Docent, servidor MCP propio.</td><td>Batería de evaluación de cada agente superada; ningún dato identificativo enviado en nivel 0/1.</td></tr>
+<tr><td>7 · Analítica</td><td>Rendimiento individual y de grupo, evolución, criterios, competencias, distribución, comparativas, asistencia, detección de dificultades, interpretación por IA.</td><td>Cada gráfico verificado contra los datos de origen.</td></tr>
+<tr><td>8 · Distribución</td><td>Instaladores Tauri (Windows/macOS/Linux), Capacitor (Android/iOS), despliegue de producción, copias y restauración probadas, documentación de usuario.</td><td>Instalación limpia en cada plataforma; restauración desde copia ensayada.</td></tr>
+</table></div>
+<p>Cada fase se divide en tareas pequeñas que te presentaré antes de empezarla. No paso de fase sin tu revisión.</p>
+
+<!-- ================= 13 ================= -->
+<h2 id="riesgos"><span class="num">13</span>Riesgos y limitaciones</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Riesgo</th><th>Prob.</th><th>Impacto</th><th>Mitigación</th></tr>
+<tr><td>R-01</td><td>Alcance enorme para un equipo pequeño: riesgo de no terminar nada bien.</td><td><span class="pill bad">Alta</span></td><td><span class="pill bad">Alto</span></td><td>Fases cerradas; cada una útil por sí sola; MVP = Fases 1–4.</td></tr>
+<tr><td>R-02</td><td>La rejilla del cuaderno no alcanza la fluidez de iDoceo en tablets.</td><td><span class="pill warn">Media</span></td><td><span class="pill bad">Alto</span></td><td>Prueba técnica con 35 alumnos × 80 columnas antes de comprometer la librería.</td></tr>
+<tr><td>R-03</td><td>Uso por profesores sin autorización de su centro o administración.</td><td><span class="pill warn">Media</span></td><td><span class="pill bad">Alto</span></td><td>Avisos claros, modo «sin datos identificativos», contrato de encargado para centros, EIPD y consulta a un DPD.</td></tr>
+<tr><td>R-04</td><td>Verificación de Google retrasa la publicación.</td><td><span class="pill warn">Media</span></td><td><span class="pill warn">Medio</span></td><td>Permisos mínimos; empezar la verificación en la Fase 4; modo prueba con 100 usuarios.</td></tr>
+<tr><td>R-05</td><td>4Docent no autoriza integración.</td><td><span class="pill bad">Alta</span></td><td><span class="pill ok">Bajo</span></td><td>Agentes propios (vía D) desde el principio.</td></tr>
+<tr><td>R-06</td><td>Volumen de carga del currículo de 17 comunidades y sus modificaciones.</td><td><span class="pill bad">Alta</span></td><td><span class="pill warn">Medio</span></td><td>Carga progresiva, herramienta de importación asistida por IA con revisión humana, alertas de nuevas normas.</td></tr>
+<tr><td>R-07</td><td>Errores de la IA en legislación o evaluación.</td><td><span class="pill warn">Media</span></td><td><span class="pill bad">Alto</span></td><td>Respuestas basadas en el currículo cargado con cita de la norma; todas las escrituras requieren aprobación.</td></tr>
+<tr><td>R-08</td><td>Conflictos de sincronización (dos dispositivos califican sin conexión).</td><td><span class="pill warn">Media</span></td><td><span class="pill warn">Medio</span></td><td>Resolución por celda, historial que conserva ambos valores y aviso al profesor.</td></tr>
+<tr><td>R-09</td><td>Coste de IA superior al previsto.</td><td><span class="pill warn">Media</span></td><td><span class="pill warn">Medio</span></td><td>Límites por usuario, modelos económicos por defecto, caché, panel de consumo.</td></tr>
+<tr><td>R-10</td><td>Dependencia de Supabase o PowerSync.</td><td><span class="pill ok">Baja</span></td><td><span class="pill warn">Medio</span></td><td>Ambos son autoalojables; nuestro código solo usa Postgres, OIDC y S3 estándar.</td></tr>
+<tr><td>R-11</td><td>Revisión de la App Store (apps que son «una web empaquetada»).</td><td><span class="pill warn">Media</span></td><td><span class="pill ok">Bajo</span></td><td>Funciones nativas reales (sin conexión, notificaciones, cámara); PWA como alternativa en iPad.</td></tr>
+</table></div>
+<p><b>Limitaciones de esta investigación:</b> no se pudo leer la aplicación interna de 4Docent ni el manual completo de iDoceo; el detalle de los decretos de cada comunidad se revisará al cargar cada una.</p>
+
+<!-- ================= 14 ================= -->
+<h2 id="decisiones"><span class="num">14</span>Decisiones que necesito que apruebes</h2>
+<p>Para cada una indico mi recomendación. Puedes aprobarlas todas tal cual, cambiar alguna o pedirme más detalle.</p>
+<div class="decision"><span class="id">D-01</span><span class="q">Nombre del producto</span><span class="r">Recomiendo mantener <b>«AulaIA»</b> como nombre de trabajo y decidir el definitivo antes de la Fase 8 (comprobando disponibilidad de marca y dominio).</span></div>
+<div class="decision"><span class="id">D-02</span><span class="q">Público inicial</span><span class="r"><b>Profesor individual</b> primero, con la arquitectura multi-centro preparada. Alternativa: piloto con un centro concreto.</span></div>
+<div class="decision"><span class="id">D-03</span><span class="q">Comunidad autónoma de partida</span><span class="r">Necesito saber <b>cuál es la tuya</b> (o la del piloto) para cargar su currículo en la Fase 1 junto al estatal.</span></div>
+<div class="decision"><span class="id">D-04</span><span class="q">Arquitectura general</span><span class="r"><b>Monolito modular local-first</b>: React/TS + Tauri + Capacitor, API TypeScript, PostgreSQL. Alternativa: solo online (más simple, sin trabajo sin conexión).</span></div>
+<div class="decision"><span class="id">D-05</span><span class="q">Trabajo sin conexión</span><span class="r"><b>Sí, desde la Fase 1</b>, con PowerSync. Alternativa: solo lectura sin conexión (menos coste de desarrollo, peor experiencia en el aula).</span></div>
+<div class="decision"><span class="id">D-06</span><span class="q">Proveedor de base de datos y autenticación</span><span class="r"><b>Supabase en región UE</b> (plan gratuito en desarrollo, Pro en piloto). Alternativa: todo autoalojado en Hetzner desde el día 1 (más barato, más mantenimiento).</span></div>
+<div class="decision"><span class="id">D-07</span><span class="q">Plataformas y orden</span><span class="r"><b>Web/PWA desde la Fase 1</b>; escritorio y móvil empaquetados en la Fase 8. ¿Necesitas antes alguna plataforma concreta (p. ej., iPad)?</span></div>
+<div class="decision"><span class="id">D-08</span><span class="q">Proveedor de IA por defecto</span><span class="r"><b>Claude (Anthropic)</b> mediante pasarela intercambiable, con Mistral o un modelo local como alternativa para centros que exijan procesamiento en la UE.</span></div>
+<div class="decision"><span class="id">D-09</span><span class="q">Permisos de Google Calendar</span><span class="r"><b>Calendarios propios de AulaIA</b> (<code>calendar.app.created</code>) + importación de solo lectura opcional. ¿Quieres que AulaIA pueda escribir también en tu calendario principal?</span></div>
+<div class="decision"><span class="id">D-10</span><span class="q">Política de IA con datos de alumnos</span><span class="r"><b>Nivel 0 por defecto, nivel 1 (seudonimizado) activable</b>, nivel 2 solo para centros con contrato. Alternativa más estricta: no permitir nunca el nivel 2.</span></div>
+<div class="decision"><span class="id">D-11</span><span class="q">Integración con 4Docent</span><span class="r"><b>Agentes propios + enlaces</b>, y te preparo un borrador de solicitud formal a 4Docent para que lo envíes tú si quieres explorar el conector oficial.</span></div>
+<div class="decision"><span class="id">D-12</span><span class="q">Editor de documentos</span><span class="r"><b>Editores ligeros propios</b> (TipTap, Univer) con exportación DOCX/ODT/PDF. Alternativa: ONLYOFFICE (fidelidad total con Office, más servidor y coste).</span></div>
+<div class="decision"><span class="id">D-13</span><span class="q">Estilo visual</span><span class="r">¿Apruebas la <b>dirección de los prototipos</b> (menú lateral, panel de widgets, cuaderno de alta densidad, verde pizarra como color principal)? Haré prototipos navegables más detallados al inicio de cada fase.</span></div>
+<div class="decision"><span class="id">D-14</span><span class="q">Repositorio y alojamiento del código</span><span class="r"><b>Git + GitHub privado</b> con integración continua (GitHub Actions, gratuito para repos privados con límites). Necesitarás una cuenta de GitHub.</span></div>
+<div class="decision"><span class="id">D-15</span><span class="q">Modelo de negocio (afecta a la arquitectura de facturación)</span><span class="r">¿Uso propio, gratuito para otros, o producto de pago? Recomiendo <b>dejarlo abierto</b>: la Fase 1 no incluye pagos, pero sí límites por plan configurables.</span></div>
+
+<h3>Cuentas que necesitarás crear (cuando lleguemos a cada fase)</h3>
+<div class="tbl"><table>
+<tr><th>Cuenta</th><th>Fase</th><th>Coste</th></tr>
+<tr><td>GitHub</td><td>1</td><td>Gratis</td></tr>
+<tr><td>Supabase</td><td>1</td><td>Gratis en desarrollo</td></tr>
+<tr><td>Google Cloud (proyecto OAuth)</td><td>1 (inicio de sesión) y 4 (Calendar)</td><td>Gratis</td></tr>
+<tr><td>Anthropic API (u otro proveedor de IA)</td><td>4</td><td>Por uso, con límite de gasto configurable</td></tr>
+<tr><td>Hetzner, Cloudflare, dominio</td><td>Piloto</td><td>Ver costes</td></tr>
+<tr><td>Apple Developer, Google Play</td><td>8</td><td>99 $/año y 25 $ único</td></tr>
+</table></div>
+<p>Todo lo que se pueda instalar o configurar por script lo haré yo; te pediré solo los pasos que exigen tu identidad (crear cuentas, aceptar condiciones, pagos).</p>
+</main>
+</div>
+
+<script>
+(function(){
+  var tpl=document.getElementById('sidebar');
+  document.querySelectorAll('aside.side').forEach(function(a){
+    a.appendChild(tpl.content.cloneNode(true));
+    var on=a.getAttribute('data-on');
+    var el=a.querySelector('.it[data-k="'+on+'"]'); if(el) el.classList.add('on');
+  });
+  var tabs=[].slice.call(document.querySelectorAll('.proto-tabs [role="tab"]'));
+  function select(t){
+    tabs.forEach(function(x){
+      var on=x===t; x.setAttribute('aria-selected',on?'true':'false'); x.tabIndex=on?0:-1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden=!on;
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t)});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]; select(n); n.focus();
+      }
+    });
+  });
+  select(tabs[0]);
+})();
+</script>

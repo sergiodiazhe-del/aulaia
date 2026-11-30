@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Solo se permiten scripts de instalación de paquetes revisados.
+allowBuilds:
+  esbuild: true
