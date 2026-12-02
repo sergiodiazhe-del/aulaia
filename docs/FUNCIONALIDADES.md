@@ -1,4 +1,4 @@
-# Registro de funcionalidades — AulaIA
+| Fundamentos | Auditoría | 1 | En pruebas | Solo inserción; probada en local || Fundamentos | Organizaciones, centros, roles, RLS | 1 | En pruebas | 23 pruebas de permisos en verde (local) || Fundamentos | Migraciones de base de datos | 1 | En pruebas | Probada en Postgres local; falta aplicarla al proyecto Supabase |# Registro de funcionalidades — AulaIA
 
 Estados: `Pendiente` · `En diseño` · `En desarrollo` · `En pruebas` · `Completada` · `Bloqueada`
 
