@@ -10,7 +10,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "../../supabase/migrations/**"]
+      "inputs": ["$TURBO_DEFAULT$", "../../supabase/migrations/**", "../curriculum/data/**"]
     },
     "dev": {
       "dependsOn": ["^build"],

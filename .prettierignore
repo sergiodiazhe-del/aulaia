@@ -3,3 +3,5 @@ dist
 coverage
 .turbo
 docs/fase-0/propuesta.html
+# Datos oficiales y generados por el importador de currículo
+packages/curriculum/data

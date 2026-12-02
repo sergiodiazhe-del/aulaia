@@ -32,4 +32,5 @@ pnpm install      # instalar dependencias
 pnpm dev          # API en :8787 y web en :5173 (la web llama a la API por /api)
 pnpm check        # formato, lint, tipos, pruebas y build (lo mismo que ejecuta la CI)
 pnpm test         # solo pruebas
+pnpm --filter @aulaia/curriculum import:estatal  # reimportar el currículo estatal del BOE y regenerar su migración
 ```

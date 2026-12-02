@@ -26,8 +26,11 @@ Detalle y alternativas de cada decisión: [fase-0/propuesta.html](fase-0/propues
 
 ## Notas técnicas (decisiones menores, sin necesidad de aprobación)
 
-| Fecha      | Nota                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-30 | TypeScript fijado en 6.x: typescript-eslint aún no soporta TypeScript 7. Revisar al publicarse soporte.                                                             |
-| 2026-11-30 | Node.js 26 como versión de referencia (`.nvmrc`), mínimo 24. pnpm 12 con lista explícita de paquetes autorizados a ejecutar scripts de instalación (`allowBuilds`). |
-| 2026-11-30 | Pruebas de base de datos sin Docker: se usará Postgres embebido (PGlite) en las pruebas y un proyecto Supabase de desarrollo para el entorno local.                 |
+| Fecha      | Nota                                                                                                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-30 | TypeScript fijado en 6.x: typescript-eslint aún no soporta TypeScript 7. Revisar al publicarse soporte.                                                                                                                                                      |
+| 2026-11-30 | Node.js 26 como versión de referencia (`.nvmrc`), mínimo 24. pnpm 12 con lista explícita de paquetes autorizados a ejecutar scripts de instalación (`allowBuilds`).                                                                                          |
+| 2026-11-30 | Pruebas de base de datos sin Docker: se usará Postgres embebido (PGlite) en las pruebas y un proyecto Supabase de desarrollo para el entorno local.                                                                                                          |
+| 2026-12-02 | Currículo estatal: cuando el Anexo II no indica el curso de una materia, se toma del articulado (RD 217/2022, arts. 8–9; RD 243/2022, arts. 9–13) y se guarda la procedencia. Educación en Valores Cívicos y Éticos queda sin curso: lo fija cada comunidad. |
+| 2026-12-02 | Currículo estatal: erratas del BOE en referencias a descriptores. Solo se corrige la inequívoca (Música ESO, «CCE3» → «CCEC3»); las 7 dudosas de Bachillerato quedan sin vincular y anotadas en la versión para revisión.                                    |
+| 2026-12-02 | La migración de datos del currículo se genera con el importador y una prueba impide editarla a mano. Se guarda el XML original del BOE en el repositorio como fuente auditable.                                                                              |
